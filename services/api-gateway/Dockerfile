@@ -14,4 +14,4 @@ COPY --from=builder /app /app
 ENV NODE_ENV=production
 ENV GATEWAY_PORT=5000
 EXPOSE 5000
-CMD ["node", "--loader", "tsx", "services/api-gateway/src/server.ts"]
+CMD ["npx", "tsx", "services/api-gateway/src/server.ts"]

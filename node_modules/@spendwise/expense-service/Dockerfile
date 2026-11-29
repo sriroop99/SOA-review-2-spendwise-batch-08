@@ -12,4 +12,4 @@ WORKDIR /app
 COPY --from=builder /app /app
 ENV NODE_ENV=production
 EXPOSE 5002 5003
-CMD ["node", "--loader", "tsx", "services/expense-service/src/server.ts"]
+CMD ["npx", "tsx", "services/expense-service/src/server.ts"]

@@ -784,6 +784,14 @@
       "expiresAt": "2026-11-06T04:58:27.727Z",
       "revoked": false,
       "createdAt": "2026-10-30T04:58:27.727Z"
+    },
+    {
+      "id": "17f14a61-140d-475b-99b8-5f35b65859d4",
+      "userId": "49ec8dc6-c798-4f19-9dfb-c4116d5bede6",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI0OWVjOGRjNi1jNzk4LTRmMTktOWRmYi1jNDExNmQ1YmVkZTYiLCJ0eXBlIjoicmVmcmVzaCIsImp0aSI6ImYyZTAxYjU4LWIwNDItNDZlMy1iOTgxLTMzOWNkNjI5MTYyNiIsImlhdCI6MTc5Mzg2Nzc2MywiZXhwIjoxNzk0NDcyNTYzLCJhdWQiOiJzcGVuZHdpc2UtYXBwIiwiaXNzIjoic3BlbmR3aXNlLWF1dGgtc2VydmljZSJ9.kFBiMg86-KjCsZm8bE-rMw3Z2QH_e_tXZC6c5JgdvXw",
+      "expiresAt": "2026-11-12T08:36:03.773Z",
+      "revoked": false,
+      "createdAt": "2026-11-05T08:36:03.773Z"
     }
   ]
 }

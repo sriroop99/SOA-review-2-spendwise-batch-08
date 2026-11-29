@@ -13,4 +13,4 @@ COPY --from=builder /app /app
 ENV NODE_ENV=production
 ENV ANALYTICS_SERVICE_PORT=5005
 EXPOSE 5005
-CMD ["node", "--loader", "tsx", "services/analytics-service/src/server.ts"]
+CMD ["npx", "tsx", "services/analytics-service/src/server.ts"]

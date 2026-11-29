@@ -13,4 +13,4 @@ COPY --from=builder /app /app
 ENV NODE_ENV=production
 ENV BUDGET_SERVICE_PORT=5004
 EXPOSE 5004
-CMD ["node", "--loader", "tsx", "services/budget-service/src/server.ts"]
+CMD ["npx", "tsx", "services/budget-service/src/server.ts"]

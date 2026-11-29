@@ -13,4 +13,4 @@ COPY --from=builder /app /app
 ENV NODE_ENV=production
 ENV AUTH_SERVICE_PORT=5001
 EXPOSE 5001
-CMD ["node", "--loader", "tsx", "services/auth-service/src/server.ts"]
+CMD ["npx", "tsx", "services/auth-service/src/server.ts"]

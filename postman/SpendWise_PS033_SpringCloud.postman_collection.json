@@ -1,0 +1,267 @@
+{
+  "info": {
+    "_postman_id": "spendwise-ps033-springcloud-review1-v4",
+    "name": "SpendWise PS033 - Spring Cloud Microservices",
+    "description": "Postman API Collection for Hackathon Review 1 (Course: 24SDCS03R - SOA Programming and Microservices, Project PS033). Pre-loaded with hardcoded valid JWT Bearer authentication headers across all secured endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gatewayUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "eurekaUrl",
+      "value": "http://localhost:8761",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Eureka Server & Service Discovery",
+      "item": [
+        {
+          "name": "View Eureka Dashboard (Browser / GET)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8761"
+          }
+        },
+        {
+          "name": "Get All Registered Apps (Eureka REST API)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "http://localhost:8761/eureka/apps"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth Service (via Gateway)",
+      "item": [
+        {
+          "name": "Register New User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"sriroop\",\n  \"password\": \"SpendWise@2026\"\n}"
+            },
+            "url": "http://localhost:8080/auth/register"
+          }
+        },
+        {
+          "name": "Login (Generate JWT Token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"sriroop\",\n  \"password\": \"SpendWise@2026\"\n}"
+            },
+            "url": "http://localhost:8080/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Category Service (via Gateway)",
+      "item": [
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cloud Infrastructure\",\n  \"description\": \"AWS and Google Cloud compute nodes\"\n}"
+            },
+            "url": "http://localhost:8080/categories"
+          }
+        },
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "url": "http://localhost:8080/categories"
+          }
+        },
+        {
+          "name": "Get Category by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "url": "http://localhost:8080/categories/1"
+          }
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cloud & Infrastructure Subscriptions\",\n  \"description\": \"Enterprise AWS & GCP accounts\"\n}"
+            },
+            "url": "http://localhost:8080/categories/1"
+          }
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "url": "http://localhost:8080/categories/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. CRUD Operations with Load Balancing (Expense Service)",
+      "item": [
+        {
+          "name": "1. CREATE - Submit Expense Claim (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"sriroop\",\n  \"amount\": 3450.00,\n  \"description\": \"AWS Production Kubernetes Cluster Hosting Q1\",\n  \"category\": \"Cloud Infrastructure\",\n  \"date\": \"2026-11-28\"\n}"
+            },
+            "url": "http://localhost:8080/expenses"
+          }
+        },
+        {
+          "name": "2. READ ALL - Fetch All Expenses (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "url": "http://localhost:8080/expenses"
+          }
+        },
+        {
+          "name": "3. READ ONE - Fetch Single Expense by ID (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "url": "http://localhost:8080/expenses/1"
+          }
+        },
+        {
+          "name": "4. UPDATE - Modify Expense Details (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"sriroop\",\n  \"amount\": 3800.00,\n  \"description\": \"AWS Production Kubernetes + Datadog Monitoring Q1\",\n  \"category\": \"Cloud Infrastructure\",\n  \"date\": \"2026-11-28\"\n}"
+            },
+            "url": "http://localhost:8080/expenses/1"
+          }
+        },
+        {
+          "name": "5. DELETE - Remove Expense Claim (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "url": "http://localhost:8080/expenses/1"
+          }
+        },
+        {
+          "name": "6. LOAD BALANCER - Verify lb://EXPENSESERVICE Distribution (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "url": "http://localhost:8080/expenses/loadbalancer-ping"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Report Service (Inter-Service Analytics)",
+      "item": [
+        {
+          "name": "Generate Live Analytics (Inter-Service WebClient)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "url": "http://localhost:8080/reports/analytics"
+          }
+        },
+        {
+          "name": "Get All Saved Reports",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "url": "http://localhost:8080/reports"
+          }
+        },
+        {
+          "name": "Get Report by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "url": "http://localhost:8080/reports/1"
+          }
+        },
+        {
+          "name": "Delete Report",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzcmlyb29wIiwiaWF0IjoxNzk1ODc2MzI1LCJleHAiOjE4ODIyNzYzMjV9.1DBMahHrb6aLem1f2AIfMDP5Ku2W-5FVTJ1N1hBLmmI" }
+            ],
+            "url": "http://localhost:8080/reports/1"
+          }
+        }
+      ]
+    }
+  ]
+}

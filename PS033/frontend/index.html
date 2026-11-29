@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SpendWise (PS033) — Corporate Financial Analytics Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50 px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center font-bold text-xl text-slate-950 shadow-lg shadow-emerald-500/20">
+        S
+      </div>
+      <div>
+        <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+          SpendWise <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">PS033</span>
+        </h1>
+        <p class="text-xs text-slate-400">Spring Cloud Microservices • SOA Review 1</p>
+      </div>
+    </div>
+
+    <!-- Cluster Status Pills -->
+    <div class="hidden md:flex items-center space-x-3 text-xs">
+      <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        Gateway: <b>8080</b>
+      </span>
+      <a href="http://localhost:8761" target="_blank" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 transition border border-slate-700 text-slate-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        Eureka: <b>8761 ↗</b>
+      </a>
+    </div>
+
+    <!-- Active User & Auth Status -->
+    <div id="userHeaderSection" class="flex items-center space-x-3">
+      <div id="userInfoBadge" class="hidden flex items-center gap-2 text-sm">
+        <span class="text-slate-400 text-xs">Logged in:</span>
+        <span id="activeUsername" class="font-semibold text-emerald-400 bg-emerald-950/60 px-2.5 py-1 rounded-md border border-emerald-800">user</span>
+        <button onclick="logout()" class="text-xs text-red-400 hover:text-red-300 underline ml-2">Logout</button>
+      </div>
+      <button id="headerLoginBtn" onclick="switchTab('authTab')" class="text-xs font-semibold px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition shadow">
+        Sign In / Register
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="flex-1 flex max-w-7xl w-full mx-auto p-4 md:p-6 gap-6">
+
+    <!-- Left Sidebar Navigation -->
+    <aside class="w-64 flex-shrink-0 hidden lg:block">
+      <nav class="space-y-1 bg-slate-900 border border-slate-800 rounded-2xl p-3 shadow-xl">
+        <button onclick="switchTab('dashboardTab')" id="nav-dashboardTab" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
+          <span>📊</span> Financial Analytics
+        </button>
+        <button onclick="switchTab('expensesTab')" id="nav-expensesTab" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:text-white hover:bg-slate-800">
+          <span>💳</span> Expense Claims
+        </button>
+        <button onclick="switchTab('categoriesTab')" id="nav-categoriesTab" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:text-white hover:bg-slate-800">
+          <span>🏷️</span> Expense Categories
+        </button>
+        <button onclick="switchTab('reportsTab')" id="nav-reportsTab" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:text-white hover:bg-slate-800">
+          <span>📑</span> Reports & Audit
+        </button>
+        <button onclick="switchTab('authTab')" id="nav-authTab" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:text-white hover:bg-slate-800">
+          <span>🔐</span> JWT & Security
+        </button>
+      </nav>
+
+      <!-- Architecture Reminder Card -->
+      <div class="mt-4 p-4 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 text-xs space-y-2 text-slate-400">
+        <p class="font-semibold text-slate-200 uppercase tracking-wider text-[10px]">Service Topology</p>
+        <div class="space-y-1">
+          <div class="flex justify-between"><span>Gateway</span><code class="text-emerald-400">8080</code></div>
+          <div class="flex justify-between"><span>Auth</span><code class="text-slate-300">8081</code></div>
+          <div class="flex justify-between"><span>Expense</span><code class="text-slate-300">8082</code></div>
+          <div class="flex justify-between"><span>Category</span><code class="text-slate-300">8083</code></div>
+          <div class="flex justify-between"><span>Report</span><code class="text-slate-300">8084</code></div>
+          <div class="flex justify-between"><span>Eureka</span><code class="text-amber-400">8761</code></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="flex-1 min-w-0">
+
+      <!-- Toast Notification Container -->
+      <div id="toast" class="hidden mb-4 p-4 rounded-xl border text-sm font-medium transition duration-300 flex items-center justify-between"></div>
+
+      <!-- =================================================================== -->
+      <!-- TAB 1: FINANCIAL ANALYTICS & DASHBOARD -->
+      <!-- =================================================================== -->
+      <div id="dashboardTab" class="tab-content space-y-6">
+        
+        <!-- Header banner with Live Inter-Service Action -->
+        <div class="bg-gradient-to-r from-emerald-950/80 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              Corporate Financial Analytics
+              <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Inter-Service Powered</span>
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">
+              Live spending metrics aggregated by <span class="text-slate-200 font-medium">Report Service (8084)</span> via reactive WebClient calls to <span class="text-slate-200 font-medium">Expense Service (8082)</span>.
+            </p>
+          </div>
+          <button onclick="fetchLiveAnalytics()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/25">
+            <span>⚡</span> Refresh Live Analytics
+          </button>
+        </div>
+
+        <!-- Metric KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Expenditure</span>
+            <div id="cardTotalAmount" class="text-3xl font-extrabold text-emerald-400 mt-2">$0.00</div>
+            <p class="text-[11px] text-slate-500 mt-1">Aggregated live across all expenses</p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Claims Processed</span>
+            <div id="cardTotalCount" class="text-3xl font-extrabold text-teal-300 mt-2">0</div>
+            <p class="text-[11px] text-slate-500 mt-1">Verified transactional entries</p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Average Claim Value</span>
+            <div id="cardAvgAmount" class="text-3xl font-extrabold text-cyan-300 mt-2">$0.00</div>
+            <p class="text-[11px] text-slate-500 mt-1">Expenditure / Claim count</p>
+          </div>
+        </div>
+
+        <!-- Category Distribution & Live Data Source -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <h3 class="font-semibold text-white text-base mb-4 flex items-center justify-between">
+              <span>Category Spending Distribution</span>
+              <span class="text-xs text-slate-500 font-normal">Real-Time Aggregation</span>
+            </h3>
+            <div id="categoryBreakdownContainer" class="space-y-3">
+              <p class="text-sm text-slate-500 italic">Click "Refresh Live Analytics" to compute category breakdown.</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <h3 class="font-semibold text-white text-base mb-2">Inter-Service Communication Verification</h3>
+              <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                Demonstrates Section 2 of Hackathon Review 1: When you trigger analytics, Report Service (8084) contacts Eureka Server (8761) to discover Expense Service (8082), retrieves claims via Spring WebClient with your JWT token, and stores an audit snapshot in PostgreSQL.
+              </p>
+              <div id="rawAnalyticsResponse" class="p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-emerald-300 max-h-48 overflow-y-auto">
+                // Raw inter-service JSON payload will appear here...
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+              <span>Protocol: <b>HTTP / Spring WebClient</b></span>
+              <span>Discovery: <b>Netflix Eureka</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: EXPENSES MANAGEMENT -->
+      <!-- =================================================================== -->
+      <div id="expensesTab" class="tab-content hidden space-y-6">
+        
+        <!-- Add Expense Card Form -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+            <span>➕</span> Record New Expense Claim
+          </h2>
+          <form onsubmit="handleCreateExpense(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Amount ($ USD)</label>
+              <input type="number" step="0.01" id="expAmount" required placeholder="e.g. 1500.00" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:border-emerald-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Category</label>
+              <select id="expCategorySelect" required class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:border-emerald-500 focus:outline-none">
+                <option value="Cloud & DevOps Subscriptions">Cloud & DevOps Subscriptions</option>
+                <option value="Travel & Accommodation">Travel & Accommodation</option>
+                <option value="Hardware & Office Equipment">Hardware & Office Equipment</option>
+                <option value="Corporate Dining & Meals">Corporate Dining & Meals</option>
+                <option value="Training & Certifications">Training & Certifications</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Expense Date</label>
+              <input type="date" id="expDate" required class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:border-emerald-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Description</label>
+              <input type="text" id="expDesc" required placeholder="e.g. AWS Kubernetes Hosting" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:border-emerald-500 focus:outline-none">
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow">
+                Save & Submit Expense
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Expenses List Table -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white text-base">Recorded Corporate Expenses (Live PostgreSQL)</h3>
+            <button onclick="loadExpenses()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+              Refresh Table
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="text-xs uppercase bg-slate-950/60 text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-3 px-4">ID</th>
+                  <th class="py-3 px-4">User</th>
+                  <th class="py-3 px-4">Amount</th>
+                  <th class="py-3 px-4">Category</th>
+                  <th class="py-3 px-4">Description</th>
+                  <th class="py-3 px-4">Date</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="expensesTableBody" class="divide-y divide-slate-800 text-slate-300">
+                <tr><td colspan="7" class="py-6 text-center text-slate-500">Loading expenses...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- TAB 3: CATEGORIES MASTER DATA -->
+      <!-- =================================================================== -->
+      <div id="categoriesTab" class="tab-content hidden space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <h2 class="text-lg font-bold text-white mb-4">Add New Expense Category (Category Service: 8083)</h2>
+          <form onsubmit="handleCreateCategory(event)" class="flex gap-4 max-w-lg">
+            <input type="text" id="newCategoryName" required placeholder="e.g. Marketing & Client Relations" class="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:border-emerald-500 focus:outline-none">
+            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+              Create Category
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white text-base">Defined Expense Taxonomy</h3>
+            <button onclick="loadCategories()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+              Refresh
+            </button>
+          </div>
+          <div id="categoriesListContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <!-- Categories pills -->
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- TAB 4: REPORTS & AUDIT -->
+      <!-- =================================================================== -->
+      <div id="reportsTab" class="tab-content hidden space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold text-white">Saved Audit Reports (Report Service: 8084)</h2>
+              <p class="text-xs text-slate-400">Historical snapshots created during reconciliation runs.</p>
+            </div>
+            <button onclick="loadReports()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+              Refresh Reports
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="text-xs uppercase bg-slate-950/60 text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-3 px-4">Report ID</th>
+                  <th class="py-3 px-4">Generated By</th>
+                  <th class="py-3 px-4">Total Amount</th>
+                  <th class="py-3 px-4">Total Expenses</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="reportsTableBody" class="divide-y divide-slate-800 text-slate-300">
+                <!-- Reports list -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- TAB 5: AUTHENTICATION & JWT SECURITY -->
+      <!-- =================================================================== -->
+      <div id="authTab" class="tab-content hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- Login Form -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+            <h2 class="text-lg font-bold text-white">Login to Portal (Auth Service: 8081)</h2>
+            <form onsubmit="handleLogin(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Username</label>
+                <input type="text" id="loginUsername" required value="sriroop" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:border-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Password</label>
+                <input type="password" id="loginPassword" required value="SpendWise@2026" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:border-emerald-500 focus:outline-none">
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+                Sign In & Get JWT
+              </button>
+            </form>
+
+            <div class="pt-3 border-t border-slate-800">
+              <span class="text-xs text-slate-400">Quick Demo Accounts:</span>
+              <div class="flex gap-2 mt-2">
+                <button onclick="fillLogin('sriroop', 'SpendWise@2026')" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">sriroop</button>
+                <button onclick="fillLogin('admin', 'SpendWise@2026')" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">admin</button>
+                <button onclick="fillLogin('employee1', 'SpendWise@2026')" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">employee1</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Register Form -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+            <h2 class="text-lg font-bold text-white">Register New Employee Account</h2>
+            <form onsubmit="handleRegister(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">New Username</label>
+                <input type="text" id="regUsername" required placeholder="e.g. rohan_cloud" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:border-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Password</label>
+                <input type="password" id="regPassword" required placeholder="Enter strong password" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm focus:border-emerald-500 focus:outline-none">
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition border border-slate-700">
+                Register Account
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- JWT Token Inspector -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-3">
+          <h3 class="font-bold text-white text-base">Active JWT Access Token Inspector</h3>
+          <p class="text-xs text-slate-400">Tokens are passed to downstream microservices in the <code>Authorization: Bearer</code> header.</p>
+          <div id="tokenDisplay" class="p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-emerald-300 break-all">
+            No active token. Please log in.
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- JavaScript API Client & UI Logic -->
+  <script>
+    const GATEWAY_URL = 'http://localhost:8080';
+    let jwtToken = localStorage.getItem('spendwise_jwt') || '';
+    let currentUsername = localStorage.getItem('spendwise_username') || '';
+
+    // Initialize UI on load
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('expDate').value = new Date().toISOString().split('T')[0];
+      updateAuthUI();
+      if (jwtToken) {
+        fetchLiveAnalytics();
+        loadExpenses();
+        loadCategories();
+        loadReports();
+      } else {
+        switchTab('authTab');
+      }
+    });
+
+    function showToast(msg, isSuccess = true) {
+      const toast = document.getElementById('toast');
+      toast.className = `mb-4 p-4 rounded-xl border text-sm font-medium flex items-center justify-between ${
+        isSuccess ? 'bg-emerald-950/80 border-emerald-500/40 text-emerald-300' : 'bg-red-950/80 border-red-500/40 text-red-300'
+      }`;
+      toast.innerHTML = `<span>${msg}</span><button onclick="document.getElementById('toast').classList.add('hidden')">✕</button>`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 5000);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:text-white hover:bg-slate-800';
+      });
+      const activeBtn = document.getElementById('nav-' + tabId);
+      if (activeBtn) {
+        activeBtn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-emerald-400 bg-emerald-500/10 border border-emerald-500/20';
+      }
+    }
+
+    function updateAuthUI() {
+      const badge = document.getElementById('userInfoBadge');
+      const loginBtn = document.getElementById('headerLoginBtn');
+      const tokenDisplay = document.getElementById('tokenDisplay');
+
+      if (jwtToken && currentUsername) {
+        badge.classList.remove('hidden');
+        loginBtn.classList.add('hidden');
+        document.getElementById('activeUsername').innerText = currentUsername;
+        tokenDisplay.innerText = jwtToken;
+      } else {
+        badge.classList.add('hidden');
+        loginBtn.classList.remove('hidden');
+        tokenDisplay.innerText = 'No active token. Please log in.';
+      }
+    }
+
+    function fillLogin(u, p) {
+      document.getElementById('loginUsername').value = u;
+      document.getElementById('loginPassword').value = p;
+    }
+
+    function logout() {
+      jwtToken = '';
+      currentUsername = '';
+      localStorage.removeItem('spendwise_jwt');
+      localStorage.removeItem('spendwise_username');
+      updateAuthUI();
+      showToast('Logged out successfully.', true);
+      switchTab('authTab');
+    }
+
+    // --- API Calls ---
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUsername').value.trim();
+      const p = document.getElementById('loginPassword').value;
+
+      try {
+        const res = await fetch(`${GATEWAY_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u, password: p })
+        });
+
+        if (!res.ok) throw new Error('Invalid credentials');
+        const token = await res.text();
+        jwtToken = token.trim();
+        currentUsername = u;
+        localStorage.setItem('spendwise_jwt', jwtToken);
+        localStorage.setItem('spendwise_username', currentUsername);
+
+        updateAuthUI();
+        showToast(`Welcome back, ${u}! Authenticated via API Gateway.`, true);
+        switchTab('dashboardTab');
+        fetchLiveAnalytics();
+        loadExpenses();
+        loadCategories();
+      } catch (err) {
+        if (err.message.includes('Failed to fetch')) {
+          showToast('Cannot connect to API Gateway (http://localhost:8080). Make sure all 6 microservice terminal windows are running!', false);
+        } else {
+          showToast(err.message, false);
+        }
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const u = document.getElementById('regUsername').value.trim();
+      const p = document.getElementById('regPassword').value;
+
+      try {
+        const res = await fetch(`${GATEWAY_URL}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u, password: p })
+        });
+        const msg = await res.text();
+        if (!res.ok) throw new Error(msg);
+        showToast(msg, true);
+        fillLogin(u, p);
+      } catch (err) {
+        if (err.message.includes('Failed to fetch')) {
+          showToast('Cannot connect to API Gateway (http://localhost:8080). Make sure all 6 microservice terminal windows are running!', false);
+        } else {
+          showToast(err.message, false);
+        }
+      }
+    }
+
+    // Live Inter-Service Analytics (Report Service -> Expense Service via WebClient)
+    async function fetchLiveAnalytics() {
+      if (!jwtToken) {
+        showToast('Please sign in first under "JWT & Security" to obtain your JWT token.', false);
+        switchTab('authTab');
+        return;
+      }
+
+      try {
+        const headers = { 'Authorization': `Bearer ${jwtToken}` };
+        const res = await fetch(`${GATEWAY_URL}/reports/analytics`, { headers });
+        if (!res.ok) throw new Error(`Analytics call returned HTTP ${res.status}`);
+        const data = await res.json();
+
+        document.getElementById('cardTotalAmount').innerText = `$${Number(data.totalAmount || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+        document.getElementById('cardTotalCount').innerText = data.totalExpenses || 0;
+        const avg = data.totalExpenses > 0 ? (data.totalAmount / data.totalExpenses) : 0;
+        document.getElementById('cardAvgAmount').innerText = `$${avg.toFixed(2)}`;
+
+        document.getElementById('rawAnalyticsResponse').innerText = JSON.stringify(data, null, 2);
+
+        // Render Category Progress Bars
+        const container = document.getElementById('categoryBreakdownContainer');
+        container.innerHTML = '';
+        const cats = data.categoryBreakdown || {};
+        const entries = Object.entries(cats);
+
+        if (entries.length === 0) {
+          container.innerHTML = '<p class="text-sm text-slate-500 italic">No expense entries found yet.</p>';
+        } else {
+          entries.forEach(([catName, amt]) => {
+            const pct = data.totalAmount > 0 ? ((amt / data.totalAmount) * 100).toFixed(1) : 0;
+            container.innerHTML += `
+              <div>
+                <div class="flex justify-between text-xs font-medium mb-1">
+                  <span class="text-slate-300">${catName}</span>
+                  <span class="text-emerald-400 font-bold">$${Number(amt).toLocaleString()} (${pct}%)</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          });
+        }
+        showToast('Live Analytics refreshed via Report Service & WebClient!', true);
+      } catch (err) {
+        if (err.message.includes('Failed to fetch')) {
+          showToast('Cannot reach API Gateway (8080). Make sure your 6 microservice terminal windows are open and running!', false);
+        } else {
+          showToast('Analytics error: ' + err.message, false);
+        }
+      }
+    }
+
+    async function loadExpenses() {
+      try {
+        const headers = jwtToken ? { 'Authorization': `Bearer ${jwtToken}` } : {};
+        const res = await fetch(`${GATEWAY_URL}/expenses`, { headers });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const list = await res.json();
+
+        const tbody = document.getElementById('expensesTableBody');
+        tbody.innerHTML = '';
+        if (!list || list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-500">No expenses recorded yet.</td></tr>';
+          return;
+        }
+
+        list.forEach(exp => {
+          tbody.innerHTML += `
+            <tr class="hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4 font-mono text-xs text-slate-400">#${exp.id}</td>
+              <td class="py-3 px-4 font-semibold text-slate-200">${exp.username || '—'}</td>
+              <td class="py-3 px-4 font-bold text-emerald-400">$${Number(exp.amount).toFixed(2)}</td>
+              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs bg-slate-800 border border-slate-700 text-slate-300">${exp.category}</span></td>
+              <td class="py-3 px-4 text-slate-300">${exp.description || '—'}</td>
+              <td class="py-3 px-4 text-slate-400">${exp.date || '—'}</td>
+              <td class="py-3 px-4 text-right">
+                <button onclick="deleteExpense(${exp.id})" class="text-xs text-red-400 hover:text-red-300">Delete</button>
+              </td>
+            </tr>
+          `;
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function handleCreateExpense(e) {
+      e.preventDefault();
+      if (!jwtToken) {
+        showToast('Please log in first to record an expense.', false);
+        switchTab('authTab');
+        return;
+      }
+
+      const payload = {
+        username: currentUsername || 'sriroop',
+        amount: parseFloat(document.getElementById('expAmount').value),
+        category: document.getElementById('expCategorySelect').value,
+        date: document.getElementById('expDate').value,
+        description: document.getElementById('expDesc').value
+      };
+
+      try {
+        const res = await fetch(`${GATEWAY_URL}/expenses`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${jwtToken}`
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('Failed to save expense');
+        showToast('Expense created successfully in PostgreSQL!', true);
+        document.getElementById('expAmount').value = '';
+        document.getElementById('expDesc').value = '';
+        loadExpenses();
+        fetchLiveAnalytics();
+      } catch (err) {
+        if (err.message.includes('Failed to fetch')) {
+          showToast('Cannot connect to API Gateway (http://localhost:8080). Make sure all 6 microservice terminal windows are running!', false);
+        } else {
+          showToast(err.message, false);
+        }
+      }
+    }
+
+    async function deleteExpense(id) {
+      if (!confirm(`Delete expense #${id}?`)) return;
+      try {
+        const res = await fetch(`${GATEWAY_URL}/expenses/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${jwtToken}` }
+        });
+        if (!res.ok) throw new Error('Delete failed');
+        showToast(`Expense #${id} deleted.`, true);
+        loadExpenses();
+        fetchLiveAnalytics();
+      } catch (err) {
+        if (err.message.includes('Failed to fetch')) {
+          showToast('Cannot connect to API Gateway (http://localhost:8080). Make sure all 6 microservice terminal windows are running!', false);
+        } else {
+          showToast(err.message, false);
+        }
+      }
+    }
+
+    async function loadCategories() {
+      try {
+        const headers = jwtToken ? { 'Authorization': `Bearer ${jwtToken}` } : {};
+        const res = await fetch(`${GATEWAY_URL}/categories`, { headers });
+        if (!res.ok) return;
+        const list = await res.json();
+
+        const container = document.getElementById('categoriesListContainer');
+        const select = document.getElementById('expCategorySelect');
+        container.innerHTML = '';
+        select.innerHTML = '';
+
+        list.forEach(c => {
+          container.innerHTML += `
+            <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between">
+              <span class="text-sm font-medium text-slate-200">${c.name}</span>
+              <button onclick="deleteCategory(${c.id})" class="text-xs text-red-400 hover:text-red-300">✕</button>
+            </div>
+          `;
+          select.innerHTML += `<option value="${c.name}">${c.name}</option>`;
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function handleCreateCategory(e) {
+      e.preventDefault();
+      const name = document.getElementById('newCategoryName').value.trim();
+      try {
+        const res = await fetch(`${GATEWAY_URL}/categories`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${jwtToken}`
+          },
+          body: JSON.stringify({ name })
+        });
+        if (!res.ok) throw new Error('Failed to create category');
+        showToast(`Category "${name}" created.`, true);
+        document.getElementById('newCategoryName').value = '';
+        loadCategories();
+      } catch (err) {
+        if (err.message.includes('Failed to fetch')) {
+          showToast('Cannot connect to API Gateway (http://localhost:8080). Make sure all 6 microservice terminal windows are running!', false);
+        } else {
+          showToast(err.message, false);
+        }
+      }
+    }
+
+    async function deleteCategory(id) {
+      if (!confirm('Delete this category?')) return;
+      try {
+        await fetch(`${GATEWAY_URL}/categories/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${jwtToken}` }
+        });
+        showToast('Category deleted.', true);
+        loadCategories();
+      } catch (err) {
+        if (err.message.includes('Failed to fetch')) {
+          showToast('Cannot connect to API Gateway (http://localhost:8080). Make sure all 6 microservice terminal windows are running!', false);
+        } else {
+          showToast(err.message, false);
+        }
+      }
+    }
+
+    async function loadReports() {
+      try {
+        const headers = jwtToken ? { 'Authorization': `Bearer ${jwtToken}` } : {};
+        const res = await fetch(`${GATEWAY_URL}/reports`, { headers });
+        if (!res.ok) return;
+        const list = await res.json();
+
+        const tbody = document.getElementById('reportsTableBody');
+        tbody.innerHTML = '';
+        if (!list || list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">No reports generated yet.</td></tr>';
+          return;
+        }
+
+        list.forEach(r => {
+          tbody.innerHTML += `
+            <tr class="hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4 font-mono text-xs text-slate-400">#${r.id}</td>
+              <td class="py-3 px-4 font-semibold text-slate-200">${r.username}</td>
+              <td class="py-3 px-4 font-bold text-emerald-400">$${Number(r.totalAmount).toFixed(2)}</td>
+              <td class="py-3 px-4 text-slate-300">${r.totalExpenses} claims</td>
+              <td class="py-3 px-4 text-right">
+                <button onclick="deleteReport(${r.id})" class="text-xs text-red-400 hover:text-red-300">Delete</button>
+              </td>
+            </tr>
+          `;
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function deleteReport(id) {
+      try {
+        await fetch(`${GATEWAY_URL}/reports/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${jwtToken}` }
+        });
+        showToast('Report deleted.', true);
+        loadReports();
+      } catch (err) {
+        if (err.message.includes('Failed to fetch')) {
+          showToast('Cannot connect to API Gateway (http://localhost:8080). Make sure all 6 microservice terminal windows are running!', false);
+        } else {
+          showToast(err.message, false);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
